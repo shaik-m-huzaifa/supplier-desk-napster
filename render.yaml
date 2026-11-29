@@ -1,0 +1,29 @@
+# One-click deploy on Render: New > Blueprint > point at this repo.
+services:
+  - type: web
+    name: supplier-desk
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NAPSTER_API_KEY
+        sync: false
+      - key: NAPSTER_BASE_URL
+        value: https://companion-api.napster.com
+      - key: PUBLIC_URL
+        sync: false
+      - key: FN_KEY_SUPPLIER
+        generateValue: true
+      - key: FN_KEY_CFO
+        generateValue: true
+      - key: SUPPLIER_AGENT_ID
+        sync: false
+      - key: CFO_AGENT_ID
+        sync: false
+      - key: SUPPLIER_PHOTO_URL
+        sync: false
+      - key: CFO_PHOTO_URL
+        sync: false
+      - key: ADMIN_KEY
+        generateValue: true

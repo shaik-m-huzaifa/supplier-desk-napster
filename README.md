@@ -1,0 +1,126 @@
+# Supplier Desk
+
+Two Napster video agents that share one **org memory**, so what suppliers say reaches the CFO, and what the CFO
+decides reaches the supplier, but only when someone releases it.
+
+- **Asha Rao** (supplier-facing) talks to suppliers on a web portal in English, Hindi, Kannada or Tamil, explains
+  rejected invoices, takes corrected PO numbers and resubmits on the spot.
+- **Dev Menon** (CFO-facing) briefs the CFO, leading with what needs a decision, connects deadlines to what suppliers
+  told Asha, and acts on decisions (payment priority, notes).
+- The **AP team** gets a page, not an avatar: the org memory feed, release controls and a live tool-call log.
+
+The buyer, **Kaveri Motors Pvt Ltd**, is a fictional auto-parts maker in Bengaluru. Built for the Napster API Ignite
+Hackathon.
+
+## The rule: information flows up freely, and down only when released
+
+| Layer | UI label | Who can read it |
+|---|---|---|
+| `external` | Shared with supplier | Asha (only for the verified supplier), AP team, CFO |
+| `internal` | Finance team | AP team, CFO |
+| `exec` | CFO only | CFO |
+
+Enforced on the server (`app/memory.py`, `app/tools.py`), whatever the model asks for:
+
+1. Asha's writes are always `internal` and always about the verified supplier.
+2. Exception: a successful `resubmit_invoice` makes the server write a factual `external` status line.
+3. The CFO can write any layer. `set_payment_priority` writes `external` if `tell_supplier`, else `exec`.
+4. The AP team adds `internal` notes and releases `internal` entries to `external`; it can't touch `exec` (HTTP 403).
+5. Org-wide entries (subject `org`) can never be released to a supplier.
+6. Asha never sees `author` or `visibility`, so suppliers never learn who wrote what internally.
+
+**Roles don't depend on the conversation.** Each agent's tools are registered at a different secret URL path
+(`/fn/{secret_role_key}/{tool}`), and the server maps the key to a role. A supplier can't argue their way into the
+CFO's tools, because the model never controls the URL. For portal calls, the backend also attaches the verified
+`session_id` to the Napster connection (`externalClientProfile`); Napster forwards it in every tool call's `metadata`,
+and it takes precedence over any session id the model types.
+
+## Demo walkthrough
+
+1. **`/portal`**: sign in as `SUP-014`, phone ending `2038`. Ask Asha (in Hindi) why INV-4471 was rejected; say it's
+   your second call and you need the money for wages on the 5th.
+2. **`/team`**: Asha's note appears, labelled *Finance team*.
+3. **`/cfo`**: Dev leads with Shree Ganesh Fabricators: 6 days to the MSME deadline, rejected on a PO typo, called
+   twice, wages due. Say "Prioritize them and let them know."
+4. **`/portal`**, new call: Asha opens with the CFO's decision and asks for the corrected PO. Say `PO-88213`; the
+   stamp flips from Rejected to Scheduled, paid the next weekday. Ask what the CFO said: she shares only the released
+   decision.
+
+Use **Reset demo data** on `/team` between runs. All seed dates are relative to today, and the data reseeds
+automatically on the first start of each day.
+
+## Run locally
+
+```bash
+uv venv -p 3.12 .venv && uv pip install -p .venv/bin/python -r requirements-dev.txt
+cp .env.example .env   # optional: everything works without Napster configured
+.venv/bin/uvicorn app.main:app --reload
+.venv/bin/python -m pytest -q
+```
+
+Open <http://localhost:8000>. Without Napster settings, the video panels show "Agent not connected" and everything
+else works. Napster can only reach tools on a public https URL, so for live agents, deploy first (or use a tunnel).
+
+## Setup order (Napster)
+
+1. **Deploy the backend** (Render: *New → Blueprint* on this repo uses `render.yaml` and `Dockerfile`; health check
+   `/api/health`). Set `NAPSTER_API_KEY` and `PUBLIC_URL`; `FN_KEY_*` and `ADMIN_KEY` are generated.
+2. **Register with Napster** from your machine, with the same env values in `.env`:
+   ```bash
+   .venv/bin/python scripts/setup_napster.py check                  # which base URL accepts the key
+   .venv/bin/python scripts/setup_napster.py stock --search ""      # pick stock companions, or set *_PHOTO_URL
+   .venv/bin/python scripts/setup_napster.py setup                  # tools, companions, agents (safe to re-run)
+   ```
+   The script reads every tool schema from `app/tools.py` and puts the persona text from `app/personas.py` into the
+   agent's `providerSettings.instructions` (plus the companion `description` when it creates one).
+3. **Set the printed `SUPPLIER_AGENT_ID` and `CFO_AGENT_ID`** on the deployment and redeploy.
+
+| Variable | Purpose |
+|---|---|
+| `NAPSTER_API_KEY` | Server-side only; never sent to the browser |
+| `NAPSTER_BASE_URL` | Default `https://companion-api.napster.com` (hackathon guide); docs also use `https://napster-api.napster.com` |
+| `PUBLIC_URL` | Deployed https URL; tool URLs are built from it |
+| `FN_KEY_SUPPLIER`, `FN_KEY_CFO` | Secret path keys that identify each agent's role |
+| `SUPPLIER_AGENT_ID`, `CFO_AGENT_ID` | From the setup script |
+| `SUPPLIER_PHOTO_URL`, `CFO_PHOTO_URL` | Optional avatar photos |
+| `SUPPLIER_COMPANION_ID`, `CFO_COMPANION_ID`, `*_VOICE_ID` | Optional, setup script only |
+| `ADMIN_KEY` | Unlocks `/api/debug/calls?key=…` (last 25 raw tool payloads) |
+
+## Unknowns from the brief, and how they're handled
+
+1. **Tool-call payload shape.** Napster's docs show an `https` explicit call as a POST with `arguments` plus
+   `metadata`. The extractor (`app/args.py`) also accepts `args`, `parameters`, `params`, `input`, nested `data`,
+   OpenAI-style `function`, JSON strings and bare fields. Check the real format at `/api/debug/calls?key=ADMIN_KEY`.
+   Tools always answer HTTP 200 with `{"ok": true, "result": …}` or `{"ok": false, "error": "…"}`, well under
+   Napster's 5-second tool timeout.
+2. **Agent instructions.** Agents take `providerSettings.instructions`, which overrides the companion's prompt. Stock
+   companions work as-is because the persona lives on the agent.
+3. **Napster per-person memory.** The backend sets `externalClientId` to the supplier id, but org memory never depends on
+   it: Asha calls `recall` at the start of every conversation.
+4. **Voices.** Defaults are `coral` (Asha) and `ash` (Dev). No `language` is set on the agent, so it can switch
+   between English, Hindi, Kannada and Tamil mid-call. Test Hindi early.
+
+## Simplifications
+
+- The 45-day MSME payment deadline is counted from the invoice date (the MSMED Act counts from acceptance).
+- "Conversations" in the CFO briefing are supplier sessions (portal sign-ins and voice verifications) in the last 7 days.
+- Authentication is the supplier code plus last-4-digits check; the CFO and AP team pages are open for the demo.
+- SQLite in a temp directory: data resets when the container restarts.
+
+## File layout
+
+```
+app/
+  main.py         FastAPI app: /fn tools endpoint, page APIs, Napster token, static pages
+  tools.py        Tool registry: JSON schema + handler for every Asha and Dev tool
+  memory.py       Org memory layers and the write/release rules
+  args.py         Tool-call argument extractor (any envelope) + trusted session from metadata
+  db.py           SQLite schema and seed data (dates relative to today)
+  personas.py     Asha and Dev persona instructions
+  formatting.py   ₹ Indian digit grouping, amounts in words, payment-run dates
+  config.py       Environment settings, role key mapping
+static/           index, portal, cfo, team pages; shared styles.css and common.js
+scripts/setup_napster.py   Registers tools, companions and agents
+tests/test_rules.py        Visibility rules, tool permissions, extractor, pages
+Dockerfile, render.yaml, .env.example
+```

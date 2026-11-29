@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supplier Desk</title>
+  <meta name="description" content="Two Napster video agents, one org memory: supplier calls that reach the CFO, and CFO decisions that reach the supplier.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="/"><strong>Supplier Desk</strong><span>Kaveri Motors Pvt Ltd</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/" aria-current="page">Overview</a>
+        <a href="/portal">Supplier portal</a>
+        <a href="/cfo">CFO briefing</a>
+        <a href="/team">AP team</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <h1>When will I get paid?</h1>
+      <p>Accounts payable teams spend much of their week answering that question. Every call starts from scratch, what
+        suppliers say rarely reaches the people who set payment priority, and those decisions rarely make it back.
+        <strong>Supplier Desk</strong> gives a finance team two Napster video agents that share one org memory:
+        <strong>Asha</strong> talks to suppliers on the portal, and <strong>Dev</strong> briefs the CFO. Information
+        flows up freely, and flows down to a supplier only when someone releases it.</p>
+    </section>
+
+    <div class="two-col">
+      <section class="sheet" aria-labelledby="walk">
+        <div class="sheet-head"><h2 id="walk">Try the four-step demo</h2></div>
+        <div class="sheet-body">
+          <ol class="steps">
+            <li><strong>Supplier portal.</strong> Sign in as <code>SUP-014</code>, phone ending <code>2038</code>.
+              Ask Asha (in Hindi, if you like) why INV-4471 was rejected. Tell her it's your second call and you need
+              the money for wages on the 5th.</li>
+            <li><strong>AP team.</strong> Asha's note appears in the org memory, labelled <em>Finance team</em>, never
+              shared with the supplier.</li>
+            <li><strong>CFO briefing.</strong> Dev leads with Shree Ganesh Fabricators: 6 days to the MSME deadline,
+              blocked by a PO typo, called twice. Say "Prioritize them and let them know."</li>
+            <li><strong>Supplier portal again.</strong> Asha opens with the CFO's decision and asks for the corrected PO.
+              Say <code>PO-88213</code> and watch the stamp change from <em>Rejected</em> to <em>Scheduled</em>. Ask
+              what the CFO said: she shares only what was released.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="sheet" aria-labelledby="layers">
+        <div class="sheet-head"><h2 id="layers">Who can read what</h2></div>
+        <div class="sheet-body table-wrap">
+          <table class="ledger">
+            <thead><tr><th>Layer</th><th>Readable by</th></tr></thead>
+            <tbody>
+              <tr><td><span class="layer" data-layer="external">Shared with supplier</span></td><td>Asha (verified supplier only), AP team, CFO</td></tr>
+              <tr><td><span class="layer" data-layer="internal">Finance team</span></td><td>AP team, CFO</td></tr>
+              <tr><td><span class="layer" data-layer="exec">CFO only</span></td><td>CFO</td></tr>
+            </tbody>
+          </table>
+          <p class="small muted">Asha can only write <em>Finance team</em> notes. The AP team can release them to the
+            supplier. Only the CFO can share a decision directly. Each agent's tools live at a different secret URL, so
+            no one can talk their way into another role.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="cards">
+      <a class="sheet card" href="/portal"><h2>Supplier portal →</h2><p>Asha, the Supplier Desk agent, with the supplier's live invoices.</p></a>
+      <a class="sheet card" href="/cfo"><h2>CFO briefing →</h2><p>Dev, chief of staff, with deadlines, blocked invoices and who called.</p></a>
+      <a class="sheet card" href="/team"><h2>AP team →</h2><p>The org memory feed, release controls and a live log of agent tool calls.</p></a>
+    </div>
+  </main>
+</body>
+</html>

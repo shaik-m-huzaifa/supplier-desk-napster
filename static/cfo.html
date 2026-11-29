@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CFO Briefing</title>
+  <meta name="description" content="Dev, the CFO's chief of staff, briefs on supplier payments and acts on decisions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="/"><strong>Supplier Desk</strong><span>Kaveri Motors Pvt Ltd</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/">Overview</a>
+        <a href="/portal">Supplier portal</a>
+        <a href="/cfo" aria-current="page">CFO briefing</a>
+        <a href="/team">AP team</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1>CFO briefing</h1>
+    <p class="lede" id="as-of">Accounts payable, today.</p>
+
+    <div class="desk">
+      <aside class="sheet agent-panel" id="agent" aria-label="Dev, CFO briefing agent">
+        <div class="sheet-head"><h2>Dev Menon</h2><span class="count">Chief of staff</span></div>
+        <div class="agent-stage"></div>
+        <p class="agent-status" aria-live="polite">Loading…</p>
+      </aside>
+
+      <div class="stack">
+        <div class="figures" aria-live="polite">
+          <div class="figure"><div class="value" id="total-unpaid">—</div><div class="label">Total unpaid</div></div>
+          <div class="figure"><div class="value" id="unpaid-count">—</div><div class="label">Unpaid invoices</div></div>
+          <div class="figure"><div class="value" id="msme-count">—</div><div class="label">MSME near deadline</div></div>
+        </div>
+
+        <section class="sheet" aria-labelledby="msme-title">
+          <div class="sheet-head"><h2 id="msme-title">MSME invoices near the 45-day deadline</h2><span class="count">30+ days old, not scheduled</span></div>
+          <div class="table-wrap">
+            <table class="ledger">
+              <thead><tr><th>Supplier</th><th>Invoice</th><th class="num">Amount</th><th class="num">Days left</th><th>Status</th><th class="num">Calls (7d)</th></tr></thead>
+              <tbody id="msme"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="sheet" aria-labelledby="blocked-title">
+          <div class="sheet-head"><h2 id="blocked-title">Blocked invoices</h2><span class="count" id="blocked-count"></span></div>
+          <div class="table-wrap">
+            <table class="ledger">
+              <thead><tr><th>Supplier</th><th>Invoice</th><th class="num">Amount</th><th>Status</th><th>Reason</th></tr></thead>
+              <tbody id="blocked"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="sheet" aria-labelledby="contact-title">
+          <div class="sheet-head"><h2 id="contact-title">Suppliers who contacted us this week</h2></div>
+          <div class="table-wrap">
+            <table class="ledger">
+              <thead><tr><th>Supplier</th><th class="num">Conversations</th><th>Last contact</th></tr></thead>
+              <tbody id="contacts"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/cfo.js"></script>
+</body>
+</html>

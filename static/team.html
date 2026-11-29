@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AP Team Desk</title>
+  <meta name="description" content="The accounts payable team's view of org memory and agent activity.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="/"><strong>Supplier Desk</strong><span>Kaveri Motors Pvt Ltd</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/">Overview</a>
+        <a href="/portal">Supplier portal</a>
+        <a href="/cfo">CFO briefing</a>
+        <a href="/team" aria-current="page">AP team</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1>AP team</h1>
+    <p class="lede">Everything the agents and the team have recorded, with who can see it. You see the
+      <span class="layer" data-layer="external">Shared with supplier</span> and
+      <span class="layer" data-layer="internal">Finance team</span> layers; CFO-only entries stay with the CFO.</p>
+
+    <div class="team-grid">
+      <section class="sheet" aria-labelledby="mem-title">
+        <div class="sheet-head"><h2 id="mem-title">Org memory</h2><span class="count" id="mem-count"></span></div>
+        <div class="table-wrap">
+          <table class="ledger">
+            <thead><tr><th>Supplier</th><th>Entry</th><th>Layer</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody id="memory" aria-live="polite"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="error" id="mem-error" role="alert" style="padding:0 16px"></p>
+      </section>
+
+      <div class="stack">
+        <section class="sheet" aria-labelledby="act-title">
+          <div class="sheet-head"><h2 id="act-title">Agent activity</h2><span class="count">Live tool calls</span></div>
+          <div class="sheet-body"><ul class="activity" id="activity"></ul></div>
+        </section>
+
+        <section class="sheet" aria-labelledby="note-title">
+          <div class="sheet-head"><h2 id="note-title">Add a team note</h2></div>
+          <div class="sheet-body">
+            <form id="note-form">
+              <div class="field">
+                <label for="note-subject">Supplier</label>
+                <select id="note-subject" name="subject" required></select>
+              </div>
+              <div class="field">
+                <label for="note-type">Type</label>
+                <select id="note-type" name="type">
+                  <option value="note">Note</option>
+                  <option value="dispute">Dispute</option>
+                  <option value="commitment">Commitment</option>
+                  <option value="preference">Preference</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="note-fact">Note</label>
+                <textarea id="note-fact" name="fact" required maxlength="1000"></textarea>
+              </div>
+              <button class="btn" type="submit">Add Finance team note</button>
+              <p class="error" id="note-error" role="alert"></p>
+            </form>
+          </div>
+        </section>
+
+        <section class="sheet" aria-labelledby="reset-title">
+          <div class="sheet-head"><h2 id="reset-title">Demo data</h2></div>
+          <div class="sheet-body">
+            <p class="small muted" style="margin-top:0">Restore the original suppliers, invoices and memory, with dates relative to today.</p>
+            <button class="btn danger" id="reset" type="button">Reset demo data</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/team.js"></script>
+</body>
+</html>

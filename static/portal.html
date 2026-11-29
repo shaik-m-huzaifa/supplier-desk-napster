@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supplier Portal</title>
+  <meta name="description" content="Kaveri Motors supplier portal with Asha, the Supplier Desk video agent.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="/"><strong>Supplier Desk</strong><span>Kaveri Motors Pvt Ltd</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/">Overview</a>
+        <a href="/portal" aria-current="page">Supplier portal</a>
+        <a href="/cfo">CFO briefing</a>
+        <a href="/team">AP team</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="signin" class="signin sheet" aria-labelledby="signin-title" hidden>
+      <div class="sheet-head"><h1 id="signin-title">Supplier sign-in</h1></div>
+      <div class="sheet-body">
+        <p class="hint">Demo supplier: code <strong>SUP-014</strong>, phone ending <strong>2038</strong></p>
+        <form id="signin-form" novalidate>
+          <div class="field">
+            <label for="code">Supplier code</label>
+            <input id="code" name="supplier_code" autocomplete="username" placeholder="SUP-014" required>
+          </div>
+          <div class="field">
+            <label for="phone">Last 4 digits of registered phone</label>
+            <input id="phone" name="phone_last4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2038" required>
+          </div>
+          <button class="btn" type="submit">Sign in</button>
+          <button class="btn secondary" type="button" id="use-demo">Use demo supplier</button>
+          <p class="error" id="signin-error" role="alert"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="desk" hidden>
+      <div class="desk-bar">
+        <div>
+          <h1 id="supplier-name">Your invoices</h1>
+          <p class="muted" id="supplier-meta" style="margin:0"></p>
+        </div>
+        <button class="btn secondary small" id="signout" type="button">Sign out</button>
+      </div>
+
+      <div class="desk">
+        <aside class="sheet agent-panel" id="agent" aria-label="Asha, Supplier Desk agent">
+          <div class="sheet-head"><h2>Asha Rao</h2><span class="count">Supplier Desk</span></div>
+          <div class="agent-stage"></div>
+          <p class="agent-status" aria-live="polite">Loading…</p>
+        </aside>
+
+        <div class="stack">
+          <section class="sheet" aria-labelledby="inv-title">
+            <div class="sheet-head"><h2 id="inv-title">Invoices</h2><span class="count" id="inv-count"></span></div>
+            <div class="table-wrap">
+              <table class="ledger">
+                <thead>
+                  <tr><th>Invoice</th><th>Status</th><th class="num">Amount</th><th>Payment date</th><th>Invoice date</th><th>Rejection reason</th></tr>
+                </thead>
+                <tbody id="invoices"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="sheet" aria-labelledby="upd-title">
+            <div class="sheet-head"><h2 id="upd-title">Updates from Kaveri Motors</h2></div>
+            <div class="sheet-body">
+              <ul class="updates" id="updates" aria-live="polite"></ul>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/portal.js"></script>
+</body>
+</html>
