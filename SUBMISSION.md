@@ -28,7 +28,6 @@ calls carry a verified identity the model can't forge.
 - per-connection identity through `externalClientProfile`
 - page context injected with `sendCommand` once the avatar is ready
 
-
 **The demo.** Ravi asks Asha, in Hindi, why his invoice was rejected, and she records his urgency. The AP team sees
 the note; Ravi never will. Dev leads the CFO's briefing with Ravi's company, and the CFO says "Prioritize them and let
 them know." On Ravi's next call, Asha opens with the decision. Ravi gives the right PO, and the red *Rejected* stamp
@@ -39,3 +38,5 @@ with rubber-stamp statuses. Automated tests cover every visibility rule, tool pe
 without Napster configured, and a Dockerfile plus Render blueprint give a one-click deploy.
 
 **Next.** A phone channel, a live ERP connector, and approval steps for sensitive releases.
+
+**Code:** https://github.com/shaik-m-huzaifa/supplier-desk-napster

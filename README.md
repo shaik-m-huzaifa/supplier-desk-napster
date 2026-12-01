@@ -51,15 +51,54 @@ automatically on the first start of each day.
 
 ## Run locally
 
+Requires Python 3.12. Commands assume macOS or Linux.
+
+### 1. Without Napster (no account needed)
+
 ```bash
-uv venv -p 3.12 .venv && uv pip install -p .venv/bin/python -r requirements-dev.txt
-cp .env.example .env   # optional: everything works without Napster configured
-.venv/bin/uvicorn app.main:app --reload
-.venv/bin/python -m pytest -q
+git clone https://github.com/shaik-m-huzaifa/supplier-desk-napster.git
+cd supplier-desk-napster
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/uvicorn app.main:app --port 8000
 ```
 
-Open <http://localhost:8000>. Without Napster settings, the video panels show "Agent not connected" and everything
-else works. Napster can only reach tools on a public https URL, so for live agents, deploy first (or use a tunnel).
+Open <http://localhost:8000>. The portal, CFO briefing and AP team pages all work with seed data; the video panels
+show "Agent not connected". Run the tests with `.venv/bin/python -m pytest -q`.
+
+(With [uv](https://docs.astral.sh/uv/): `uv venv -p 3.12 .venv && uv pip install -p .venv/bin/python -r requirements-dev.txt`.)
+
+### 2. With live Napster agents, from your laptop
+
+Napster calls the agents' tools from its cloud, so it needs a public https URL that reaches your machine. A tunnel
+such as [ngrok](https://ngrok.com/download) is enough for local testing.
+
+1. Create `.env` and add your Napster API key:
+   ```bash
+   cp .env.example .env
+   python3 -c "import secrets; [print(k + '=' + secrets.token_urlsafe(24)) for k in ('FN_KEY_SUPPLIER', 'FN_KEY_CFO', 'ADMIN_KEY')]"
+   ```
+   Use the three generated values to fill the blank lines of the same names in `.env`, and set `NAPSTER_API_KEY`.
+2. Start the app with your settings, and a tunnel in a second terminal:
+   ```bash
+   .venv/bin/uvicorn app.main:app --port 8000 --env-file .env
+   ```
+   ```bash
+   ngrok http 8000
+   ```
+3. Put the `https://….ngrok-free.app` address ngrok prints into `PUBLIC_URL` in `.env`, then register the tools and
+   agents (pick two companion ids from `stock` and set `SUPPLIER_COMPANION_ID` and `CFO_COMPANION_ID` first):
+   ```bash
+   .venv/bin/python scripts/setup_napster.py check
+   .venv/bin/python scripts/setup_napster.py stock
+   .venv/bin/python scripts/setup_napster.py setup
+   ```
+4. Copy the printed `SUPPLIER_AGENT_ID` and `CFO_AGENT_ID` into `.env` and restart uvicorn (step 2).
+5. Open <http://localhost:8000> in Chrome and allow the microphone when an agent starts.
+
+A free ngrok address changes every time ngrok restarts. When it does, update `PUBLIC_URL` and run
+`setup_napster.py setup` again; it re-points the existing tools and agents instead of creating new ones.
+`/api/debug/calls?key=<ADMIN_KEY>` shows the last 25 raw tool calls from Napster.
 
 ## Setup order (Napster)
 
