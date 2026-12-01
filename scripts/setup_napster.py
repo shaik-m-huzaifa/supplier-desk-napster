@@ -10,7 +10,7 @@ script, then set the printed agent ids on the deployment and redeploy.
 
 Environment (or a .env file in the repo root):
     NAPSTER_API_KEY, PUBLIC_URL, FN_KEY_SUPPLIER, FN_KEY_CFO      required
-    NAPSTER_BASE_URL          default https://companion-api.napster.com
+    NAPSTER_BASE_URL          default https://napster-api.napster.com
     SUPPLIER_COMPANION_ID / CFO_COMPANION_ID   reuse a stock or existing companion
     SUPPLIER_PHOTO_URL / CFO_PHOTO_URL         photo used to create a new companion
     SUPPLIER_VOICE_ID / CFO_VOICE_ID           default coral / ash
@@ -34,7 +34,7 @@ import httpx  # noqa: E402
 from app import personas  # noqa: E402
 from app.tools import REGISTRY  # noqa: E402
 
-CANDIDATE_BASES = ["https://companion-api.napster.com", "https://napster-api.napster.com"]
+CANDIDATE_BASES = ["https://napster-api.napster.com", "https://companion-api.napster.com"]
 
 AGENTS = {
     "supplier": {
@@ -69,7 +69,7 @@ def load_dotenv() -> None:
 
 
 def env(name: str, required: bool = False, default: str = "") -> str:
-    v = os.environ.get(name, default).strip()
+    v = (os.environ.get(name) or "").strip() or default
     if required and not v:
         sys.exit(f"Missing environment variable {name}")
     return v
@@ -119,25 +119,25 @@ def cmd_stock(args) -> None:
 
 
 def register_functions(api: Napster, role: str, public_url: str, fn_key: str) -> list[str]:
-    existing = {f.get("url"): f for f in api.list_items("/public/functions", {"pageSize": 200})}
+    # Match by function name (unique per account) so a new PUBLIC_URL re-points instead of duplicating.
+    existing = {}
+    for f in api.list_items("/public/functions", {"pageSize": 200}):
+        fname = (f.get("data") or {}).get("name") or f.get("name")
+        if fname:
+            existing[fname] = f
     ids = []
     for name, tool in REGISTRY[role].items():
         url = f"{public_url}/fn/{fn_key}/{name}"
-        body = {"data": {"name": name, "description": tool.description, "parameters": tool.parameters},
+        # Napster function names are unique per account; Asha registers recall/remember first.
+        napster_name = f"dev_{name}" if role == "cfo" and name in ("recall", "remember") else name
+        body = {"data": {"name": napster_name, "description": tool.description, "parameters": tool.parameters},
                 "url": url, "flow": "explicit"}
-        if url in existing:
-            fid = existing[url]["id"]
+        if napster_name in existing:
+            fid = existing[napster_name]["id"]
             api.req("PUT", f"/public/functions/{fid}", body)
             print(f"  updated  {role}/{name} -> {fid}")
         else:
-            try:
-                fid = api.req("POST", "/public/functions", body)["id"]
-            except RuntimeError as e:  # name clash across agents: prefix and retry
-                if "recall" not in name and "remember" not in name:
-                    raise
-                print(f"  {name} clashed ({e}); retrying with a prefixed name")
-                body["data"]["name"] = f"{'asha' if role == 'supplier' else 'dev'}_{name}"
-                fid = api.req("POST", "/public/functions", body)["id"]
+            fid = api.req("POST", "/public/functions", body)["id"]
             print(f"  created  {role}/{name} -> {fid}")
         ids.append(fid)
     return ids

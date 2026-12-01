@@ -78,7 +78,7 @@ else works. Napster can only reach tools on a public https URL, so for live agen
 | Variable | Purpose |
 |---|---|
 | `NAPSTER_API_KEY` | Server-side only; never sent to the browser |
-| `NAPSTER_BASE_URL` | Default `https://companion-api.napster.com` (hackathon guide); docs also use `https://napster-api.napster.com` |
+| `NAPSTER_BASE_URL` | Default `https://napster-api.napster.com` (verified); the hackathon guide also mentions `https://companion-api.napster.com` |
 | `PUBLIC_URL` | Deployed https URL; tool URLs are built from it |
 | `FN_KEY_SUPPLIER`, `FN_KEY_CFO` | Secret path keys that identify each agent's role |
 | `SUPPLIER_AGENT_ID`, `CFO_AGENT_ID` | From the setup script |
@@ -99,6 +99,9 @@ else works. Napster can only reach tools on a public https URL, so for live agen
    it: Asha calls `recall` at the start of every conversation.
 4. **Voices.** Defaults are `coral` (Asha) and `ash` (Dev). No `language` is set on the agent, so it can switch
    between English, Hindi, Kannada and Tamil mid-call. Test Hindi early.
+5. **Function names are unique per Napster account.** Dev's memory tools are registered as `dev_recall` and
+   `dev_remember` (same endpoints, `/fn/{key}/recall` and `/remember`). The setup script matches functions by name, so
+   re-running it after `PUBLIC_URL` changes re-points them instead of duplicating.
 
 ## Simplifications
 

@@ -19,7 +19,7 @@ def _env(name: str, default: str = "") -> str:
 class Settings:
     db_path: str = field(default_factory=lambda: os.path.join(tempfile.gettempdir(), "supplier_desk.sqlite"))
     napster_api_key: str = ""
-    napster_base_url: str = "https://companion-api.napster.com"
+    napster_base_url: str = "https://napster-api.napster.com"
     public_url: str = ""
     fn_key_supplier: str = ""
     fn_key_cfo: str = ""
@@ -45,7 +45,7 @@ class Settings:
     def from_env(cls) -> "Settings":
         kwargs = dict(
             napster_api_key=_env("NAPSTER_API_KEY"),
-            napster_base_url=_env("NAPSTER_BASE_URL", "https://companion-api.napster.com").rstrip("/"),
+            napster_base_url=_env("NAPSTER_BASE_URL", "https://napster-api.napster.com").rstrip("/"),
             public_url=_env("PUBLIC_URL").rstrip("/"),
             fn_key_supplier=_env("FN_KEY_SUPPLIER"),
             fn_key_cfo=_env("FN_KEY_CFO"),

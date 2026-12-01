@@ -10,7 +10,7 @@ services:
       - key: NAPSTER_API_KEY
         sync: false
       - key: NAPSTER_BASE_URL
-        value: https://companion-api.napster.com
+        value: https://napster-api.napster.com
       - key: PUBLIC_URL
         sync: false
       - key: FN_KEY_SUPPLIER

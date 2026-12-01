@@ -61,8 +61,8 @@
     accent: "#1f4e79",
     context: () => [
       "Briefing context from the Supplier Desk system: the CFO just opened today's briefing.",
-      "Call get_supplier_briefing, and recall with subject 'org'. Then give a spoken summary under 40 seconds that",
-      "leads with the most urgent supplier (check recall for that supplier too, so you can say what they told us),",
+      "Call get_supplier_briefing, and dev_recall with subject 'org'. Then give a spoken summary under 40 seconds that",
+      "leads with the most urgent supplier (check dev_recall for that supplier too, so you can say what they told us),",
       "and ask what the CFO wants to do.",
     ].join(" "),
   });
